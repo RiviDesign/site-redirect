@@ -1,6 +1,3 @@
-cd ~/site-redirect
-
-cat <<'EOF' > index.html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +8,7 @@ cat <<'EOF' > index.html
     (async () => {
       try {
         const res = await fetch("./url.txt?cb=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("bad status");
         const target = (await res.text()).trim();
         if (/^https:\/\/[a-z0-9.-]+\.trycloudflare\.com\/?$/i.test(target)) {
           window.location.replace(target.endsWith("/") ? target : target + "/");
@@ -26,8 +24,3 @@ cat <<'EOF' > index.html
   <p id="status">Redirecting to portfolio...</p>
 </body>
 </html>
-EOF
-
-git add index.html
-git commit -m "Switch redirect to cache-busted url.txt"
-git push
