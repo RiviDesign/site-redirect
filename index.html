@@ -1,14 +1,33 @@
+cd ~/site-redirect
+
+cat <<'EOF' > index.html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=https://architectural-wars-airports-hiv.trycloudflare.com/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Redirecting...</title>
   <script>
-    window.location.replace("https://architectural-wars-airports-hiv.trycloudflare.com/");
+    (async () => {
+      try {
+        const res = await fetch("./url.txt?cb=" + Date.now(), { cache: "no-store" });
+        const target = (await res.text()).trim();
+        if (/^https:\/\/[a-z0-9.-]+\.trycloudflare\.com\/?$/i.test(target)) {
+          window.location.replace(target.endsWith("/") ? target : target + "/");
+          return;
+        }
+      } catch (_) {}
+      document.getElementById("status").textContent =
+        "Tunnel is starting up or temporarily offline. Refresh in a moment.";
+    })();
   </script>
 </head>
 <body>
-  <p>Redirecting to portfolio... <a href="https://architectural-wars-airports-hiv.trycloudflare.com/">Continue here</a>.</p>
+  <p id="status">Redirecting to portfolio...</p>
 </body>
 </html>
+EOF
+
+git add index.html
+git commit -m "Switch redirect to cache-busted url.txt"
+git push
